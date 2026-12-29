@@ -29,6 +29,7 @@ app.add_middleware(
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 JWT_SECRET = os.getenv("JWT_SECRET")
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "").strip()
 
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL not found")
@@ -80,11 +81,10 @@ with engine.begin() as connection:
             "ALTER TABLE users ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT FALSE"
         ))
 
-    admin_username = os.getenv("ADMIN_USERNAME", "").strip()
-    if admin_username:
+    if ADMIN_USERNAME:
         connection.execute(
             text("UPDATE users SET is_admin = 1 WHERE username = :username"),
-            {"username": admin_username},
+            {"username": ADMIN_USERNAME},
         )
 
 
@@ -212,6 +212,9 @@ def login_user(data: LoginRequest):
         hashed_password = getattr(user, 'password', None)
         if not hashed_password or not verify_password(data.password, hashed_password):
             raise HTTPException(status_code=401, detail="Invalid credentials")
+
+        if ADMIN_USERNAME and user.username == ADMIN_USERNAME:
+            user.is_admin = True
 
         record_activity(db, user.username, "auth.login", "Signed in")
         db.commit()

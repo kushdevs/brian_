@@ -28,8 +28,8 @@ If you're running it locally, follow these steps:
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/AswinCreates/brian.git
-cd brian
+git clone https://github.com/kushdevs/brian_.git
+cd brian_
 ```
 
 ### 2. Start the backend
@@ -53,7 +53,16 @@ python -m uvicorn main:app --reload
 
 Keep this terminal running while you use the site. The SQLite database is created in `backend/`.
 
-### 3. Start the frontend
+### 3. Open the app
 
-Open the project root with VS Code Live Server (or another static web server). Keep both the frontend and backend running; the frontend sends API requests to `127.0.0.1:8000`.
+Open `http://127.0.0.1:8000/` in your browser. FastAPI serves both the website and API.
+
+## Deploy a full demo on Render
+
+1. Sign in to Render and create a new **Blueprint** from `kushdevs/brian_`.
+2. Render will read `render.yaml` and configure the web service.
+3. Set `OPENAI_API_KEY` in the service's environment settings using a newly rotated key. Never put it in GitHub.
+4. Deploy. Render will provide a URL ending in `onrender.com`; open that URL for the live demo.
+
+The demo uses SQLite on Render's temporary filesystem, so accounts may be cleared when the free service restarts or redeploys. The free service may also take a little time to wake after being idle.
 

@@ -29,7 +29,7 @@
                     class="border-2 border-white/20 backdrop-blur-sm hover:scale-105 hover:border-white/40 hover:bg-white/10 rounded-full px-4 py-3 transition-all duration-300 shadow-md cursor-pointer">
                     <i class="fa-solid fa-arrow-right-from-bracket fa-xl"></i> Log Out
                 </button>
-                <a href="https://github.com/AswinCreates/brian"
+                <a href="https://github.com/kushdevs/brian_"
                     class="border-2 border-white/20 backdrop-blur-sm hover:scale-105 hover:border-white/40 hover:bg-white/10 rounded-full px-4 py-3 transition-all duration-300 shadow-md">
                     <i class="fa-brands fa-github fa-xl"></i> GitHub
                 </a>
@@ -74,12 +74,7 @@
                     <img src="../frontend/assets/brian_main.png" alt="Brian Logo" class="h-12 mb-4 drop-shadow-lg">
                     <p class="text-gray-300 leading-relaxed">Your all-in-one intelligent content creation assistant
                         powered by cutting-edge AI technology.</p>
-                    <div class="flex space-x-4">                    git add .
-                    git status
-                    git commit -m "Initial project upload"
-                    git branch -M main
-                    git remote add origin https://github.com/USERNAME/REPO.git
-                    git push -u origin main
+                    <div class="flex space-x-4">
                     </div>
                 </div>
                 <div>
@@ -112,7 +107,7 @@
             outputDiv.innerText = "Brian AI is thinking...\n\n";
 
             try {
-                const res = await fetch("http://127.0.0.1:8000/generate-text", {
+                const res = await fetch("/generate-text", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",

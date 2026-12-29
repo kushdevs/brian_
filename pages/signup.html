@@ -72,7 +72,8 @@
         <div class="px-8 max-w-7xl mx-auto">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
                 <div class="space-y-4">
-                    <img src="../frontend/assets/brian_main.png" alt="Brian Logo" class="h-12 mb-4 drop-shadow-lg" <p
+                    <img src="../frontend/assets/brian_main.png" alt="Brian Logo" class="h-12 mb-4 drop-shadow-lg">
+                    <p
                         class="text-gray-300 leading-relaxed">Your all-in-one intelligent content creation assistant
                     powered by cutting-edge AI technology.</p>
                     <div class="flex space-x-4">
@@ -144,7 +145,7 @@
             };
 
             try {
-                const res = await fetch("http://127.0.0.1:8000/create-user", {
+                const res = await fetch("/create-user", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
@@ -163,7 +164,7 @@
 
             } catch (err) {
                 console.error("Signup request failed:", err);
-                alert("Cannot reach the signup server at 127.0.0.1:8000. Start the backend using the README instructions, then try again.");
+                alert("Cannot reach the server. Please try again later.");
             }
         });
 

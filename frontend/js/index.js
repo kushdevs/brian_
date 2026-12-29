@@ -2,7 +2,7 @@ async function generateText() {
     const prompt = document.getElementById("prompt").value;
     const token = localStorage.getItem("access_token");
 
-    const res = await fetch("http://127.0.0.1:8000/generate-text", {
+    const res = await fetch("/generate-text", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",

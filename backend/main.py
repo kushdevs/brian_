@@ -1,5 +1,6 @@
 import os
 from datetime import datetime, timedelta
+from pathlib import Path
 from dotenv import load_dotenv
 load_dotenv()
 from fastapi import FastAPI, HTTPException, Depends
@@ -11,9 +12,11 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 from passlib.context import CryptContext
 from jose import jwt, JWTError
 from openai import APIStatusError, OpenAI, OpenAIError
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 app.add_middleware(
     CORSMiddleware,
@@ -35,10 +38,8 @@ if not JWT_SECRET:
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False}
-)
+connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
+engine = create_engine(DATABASE_URL, connect_args=connect_args)
 
 SessionLocal = sessionmaker(bind=engine)
 Base = declarative_base()
@@ -175,7 +176,7 @@ def generate_text(data: GenerateTextRequest, user=Depends(verify_token)):
     if not api_key:
         raise HTTPException(
             status_code=503,
-            detail="Text generation requires OPENAI_API_KEY in backend/.env. Add your API key and restart the backend."
+            detail="Text generation requires OPENAI_API_KEY to be set in the server environment."
         )
 
     client = OpenAI(api_key=api_key)
@@ -205,4 +206,22 @@ def generate_text(data: GenerateTextRequest, user=Depends(verify_token)):
                 yield chunk.choices[0].delta.content
 
     return StreamingResponse(stream(), media_type="text/plain")
+
+
+@app.get("/", include_in_schema=False)
+@app.get("/index.html", include_in_schema=False)
+def home_page():
+    return FileResponse(PROJECT_ROOT / "index.html")
+
+
+app.mount(
+    "/frontend",
+    StaticFiles(directory=PROJECT_ROOT / "frontend"),
+    name="frontend",
+)
+app.mount(
+    "/pages",
+    StaticFiles(directory=PROJECT_ROOT / "pages"),
+    name="pages",
+)
 

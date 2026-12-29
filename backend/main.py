@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel
-from sqlalchemy import Column, Integer, String, create_engine
+from sqlalchemy import Boolean, Column, Integer, String, create_engine, text
 from sqlalchemy.orm import declarative_base, sessionmaker
 from passlib.context import CryptContext
 from jose import jwt, JWTError
@@ -56,9 +56,25 @@ class User(Base):
     username = Column(String, unique=True)
     email = Column(String, unique=True)
     password = Column(String)
+    is_admin = Column(Boolean, default=False, nullable=False)
 
 
 Base.metadata.create_all(bind=engine)
+
+# Add the role column to databases created before admin support was introduced.
+with engine.begin() as connection:
+    columns = connection.execute(text("PRAGMA table_info(users)")).fetchall()
+    if "is_admin" not in {column[1] for column in columns}:
+        connection.execute(text(
+            "ALTER TABLE users ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT 0"
+        ))
+
+    admin_username = os.getenv("ADMIN_USERNAME", "kush").strip()
+    if admin_username:
+        connection.execute(
+            text("UPDATE users SET is_admin = 1 WHERE username = :username"),
+            {"username": admin_username},
+        )
 
 
 def hash_password(password: str) -> str:
@@ -88,6 +104,18 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
         return payload
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+
+def verify_admin(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    payload = verify_token(credentials)
+    db = SessionLocal()
+    try:
+        account = db.query(User).filter(User.username == payload["sub"]).first()
+        if not account or not account.is_admin:
+            raise HTTPException(status_code=403, detail="Admin access required")
+        return account
+    finally:
+        db.close()
 
 
 class SignupRequest(BaseModel):
@@ -153,7 +181,8 @@ def login_user(data: LoginRequest):
         return {
             "message": "Login successful",
             "access_token": token,
-            "token_type": "bearer"
+            "token_type": "bearer",
+            "is_admin": bool(user.is_admin),
         }
 
     finally:
@@ -161,7 +190,7 @@ def login_user(data: LoginRequest):
 
 
 @app.get("/admin/stats")
-def admin_stats(user=Depends(verify_token)):
+def admin_stats(account=Depends(verify_admin)):
     db = SessionLocal()
     try:
         total_users = db.query(User).count()
@@ -176,7 +205,7 @@ def admin_stats(user=Depends(verify_token)):
 
 
 @app.get("/admin/recent-users")
-def admin_recent_users(user=Depends(verify_token)):
+def admin_recent_users(account=Depends(verify_admin)):
     db = SessionLocal()
     try:
         users = db.query(User).order_by(User.id.desc()).limit(10).all()
@@ -186,6 +215,7 @@ def admin_recent_users(user=Depends(verify_token)):
                 "name": account.name,
                 "username": account.username,
                 "email": account.email,
+                "is_admin": bool(account.is_admin),
             }
             for account in users
         ]

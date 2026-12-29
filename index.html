@@ -31,21 +31,26 @@
                     <i class="fa-solid fa-shield-halved fa-xl"></i> Admin
                 </a>
 
-                <a id="signup" href="./pages/signup.html"
+                <a id="signup" data-auth-guest href="./pages/signup.html"
                     class="border-2 border-white/20 backdrop-blur-sm hover:scale-105 hover:border-white/40 hover:bg-white/10 rounded-full px-4 py-3 transition-all duration-300 shadow-md">
                     <i class="fa-solid fa-user-plus fa-xl"></i> Sign Up
                 </a>
 
-                <a href="./pages/login.html" id="login"
+                <a href="./pages/login.html" id="login" data-auth-guest
                     class="border-2 border-white/20 backdrop-blur-sm hover:scale-105 hover:border-white/40 hover:bg-white/10 rounded-full px-4 py-3 transition-all duration-300 shadow-md">
                     <i class="fa-solid fa-arrow-right-to-bracket fa-xl"></i> Log In
                 </a>
 
-                <a href="./pages/chat.html" id="chatBtn"
-                    class="items-center space-x-2 border-2 border-white/20 backdrop-blur-sm hover:scale-105 hover:border-white/40 hover:bg-white/10 rounded-full px-4 py-3 transition-all duration-300 shadow-md">
+                <a href="./pages/chat.html" id="chatBtn" data-authenticated-only hidden
+                    class="inline-flex items-center space-x-2 border-2 border-white/20 backdrop-blur-sm hover:scale-105 hover:border-white/40 hover:bg-white/10 rounded-full px-4 py-3 transition-all duration-300 shadow-md">
                     <i class="fa-solid fa-comment fa-lg"></i>
                     <span class="font-semibold text-blue-500">Generator</span>
                 </a>
+
+                <button type="button" data-auth-logout hidden onclick="logout()"
+                    class="border-2 border-white/20 backdrop-blur-sm hover:scale-105 hover:border-white/40 hover:bg-white/10 rounded-full px-4 py-3 transition-all duration-300 shadow-md">
+                    <i class="fa-solid fa-arrow-right-from-bracket fa-xl"></i> Log Out
+                </button>
 
             </div>
         </div>
@@ -239,27 +244,7 @@
         </div>
     </section>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const token = localStorage.getItem("access_token");
-
-            const loginBtn = document.getElementById("login");
-            const signupBtn = document.getElementById("signup");
-            const chatBtn = document.getElementById("chatBtn");
-
-            if (token) {
-                signupBtn.style.display = "none";
-                loginBtn.style.display = "none";
-                chatBtn.style.display = "inline-flex";
-            } else {
-                chatBtn.style.display = "none";
-            }
-        });
-
-        function goToChat() {
-            window.location.href = "pages/chat.html";
-        }
-    </script>
+    <script src="./frontend/js/auth.js"></script>
 
 </body>
 

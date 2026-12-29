@@ -160,6 +160,39 @@ def login_user(data: LoginRequest):
         db.close()
 
 
+@app.get("/admin/stats")
+def admin_stats(user=Depends(verify_token)):
+    db = SessionLocal()
+    try:
+        total_users = db.query(User).count()
+        latest_user = db.query(User).order_by(User.id.desc()).first()
+        return {
+            "total_users": total_users,
+            "latest_user": latest_user.username if latest_user else None,
+            "database_status": "Operational",
+        }
+    finally:
+        db.close()
+
+
+@app.get("/admin/recent-users")
+def admin_recent_users(user=Depends(verify_token)):
+    db = SessionLocal()
+    try:
+        users = db.query(User).order_by(User.id.desc()).limit(10).all()
+        return [
+            {
+                "id": account.id,
+                "name": account.name,
+                "username": account.username,
+                "email": account.email,
+            }
+            for account in users
+        ]
+    finally:
+        db.close()
+
+
 SYSTEM_PROMPT = """
 You are Brian, a friendly AI assistant created by AswinCreates (https://aswinrout.is-a.dev/).
 

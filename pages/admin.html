@@ -84,143 +84,168 @@
                         <p class="text-sm font-medium text-slate-500">Total users</p>
                         <span class="h-9 w-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-users"></i></span>
                     </div>
-                    <p class="mt-5 text-3xl font-bold">2,420</p>
-                    <p class="mt-2 text-xs font-semibold text-emerald-600"><i class="fa-solid fa-arrow-trend-up mr-1"></i>12.5% this month</p>
+                    <p id="total-users" class="mt-5 text-3xl font-bold">--</p>
+                    <p class="mt-2 text-xs font-semibold text-slate-500">Registered accounts</p>
                 </article>
                 <article class="bg-white border border-slate-200 rounded-xl p-5">
                     <div class="flex items-center justify-between">
-                        <p class="text-sm font-medium text-slate-500">Active today</p>
-                        <span class="h-9 w-9 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></span>
+                        <p class="text-sm font-medium text-slate-500">Latest account</p>
+                        <span class="h-9 w-9 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center"><i class="fa-solid fa-user-plus"></i></span>
                     </div>
-                    <p class="mt-5 text-3xl font-bold">186</p>
-                    <p class="mt-2 text-xs font-semibold text-emerald-600"><i class="fa-solid fa-arrow-trend-up mr-1"></i>8.2% today</p>
+                    <p id="latest-user" class="mt-5 text-xl font-bold truncate">--</p>
+                    <p class="mt-2 text-xs font-semibold text-slate-500">Newest user record</p>
                 </article>
                 <article class="bg-white border border-slate-200 rounded-xl p-5">
                     <div class="flex items-center justify-between">
-                        <p class="text-sm font-medium text-slate-500">Conversations</p>
-                        <span class="h-9 w-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-comments"></i></span>
+                        <p class="text-sm font-medium text-slate-500">Database</p>
+                        <span class="h-9 w-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-database"></i></span>
                     </div>
-                    <p class="mt-5 text-3xl font-bold">8,642</p>
-                    <p class="mt-2 text-xs font-semibold text-slate-500">Across all users</p>
+                    <p id="database-status" class="mt-5 text-xl font-bold">Checking</p>
+                    <p class="mt-2 text-xs font-semibold text-slate-500">Live connection status</p>
                 </article>
                 <article class="bg-white border border-slate-200 rounded-xl p-5">
                     <div class="flex items-center justify-between">
-                        <p class="text-sm font-medium text-slate-500">Open reports</p>
-                        <span class="h-9 w-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                        <p class="text-sm font-medium text-slate-500">Activity history</p>
+                        <span class="h-9 w-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left"></i></span>
                     </div>
-                    <p class="mt-5 text-3xl font-bold">14</p>
-                    <p class="mt-2 text-xs font-semibold text-rose-600">3 require review</p>
+                    <p class="mt-5 text-xl font-bold">Not tracked</p>
+                    <p class="mt-2 text-xs font-semibold text-slate-500">No event table exists</p>
                 </article>
             </section>
 
             <section class="grid grid-cols-1 xl:grid-cols-3 gap-4 mt-4">
                 <article class="xl:col-span-2 bg-white border border-slate-200 rounded-xl p-5 md:p-6">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <h2 class="font-bold text-slate-900">User activity</h2>
-                            <p class="text-sm text-slate-500 mt-1">Active users over the last 7 days</p>
-                        </div>
-                        <select class="border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-600 bg-white" aria-label="Chart period">
-                            <option>Last 7 days</option>
-                            <option>Last 30 days</option>
-                        </select>
-                    </div>
-                    <div class="chart-grid h-64 mt-7 relative overflow-hidden">
-                        <div class="absolute inset-x-0 bottom-0 h-[78%] flex items-end">
-                            <svg viewBox="0 0 700 220" preserveAspectRatio="none" class="w-full h-full" role="img" aria-label="Line chart showing rising active user counts">
-                                <defs>
-                                    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stop-color="#2563eb" stop-opacity=".18"></stop>
-                                        <stop offset="100%" stop-color="#2563eb" stop-opacity="0"></stop>
-                                    </linearGradient>
-                                </defs>
-                                <path d="M0,170 C45,155 75,165 115,140 C155,115 175,130 220,105 C260,82 300,118 345,92 C390,66 430,78 470,60 C510,42 555,68 590,48 C630,28 660,40 700,18 L700,220 L0,220 Z" fill="url(#area)"></path>
-                                <path d="M0,170 C45,155 75,165 115,140 C155,115 175,130 220,105 C260,82 300,118 345,92 C390,66 430,78 470,60 C510,42 555,68 590,48 C630,28 660,40 700,18" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round"></path>
-                                <circle cx="700" cy="18" r="6" fill="#fff" stroke="#2563eb" stroke-width="4"></circle>
-                            </svg>
-                        </div>
-                        <div class="absolute inset-x-0 bottom-[-28px] flex justify-between text-xs text-slate-400">
-                            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
-                        </div>
+                    <h2 class="font-bold text-slate-900">Data coverage</h2>
+                    <p class="text-sm text-slate-500 mt-1">Metrics currently available in this application</p>
+                    <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="rounded-lg border border-slate-200 p-4"><p class="text-sm font-semibold text-slate-900">User accounts</p><p class="text-xs text-slate-500 mt-1">Live from the users table</p></div>
+                        <div class="rounded-lg border border-slate-200 p-4"><p class="text-sm font-semibold text-slate-900">Activity events</p><p class="text-xs text-slate-500 mt-1">Not currently stored</p></div>
+                        <div class="rounded-lg border border-slate-200 p-4"><p class="text-sm font-semibold text-slate-900">Conversations</p><p class="text-xs text-slate-500 mt-1">Not currently stored</p></div>
+                        <div class="rounded-lg border border-slate-200 p-4"><p class="text-sm font-semibold text-slate-900">Content reports</p><p class="text-xs text-slate-500 mt-1">Not currently stored</p></div>
                     </div>
                 </article>
 
                 <article class="bg-white border border-slate-200 rounded-xl p-5 md:p-6">
-                    <h2 class="font-bold text-slate-900">System status</h2>
-                    <p class="text-sm text-slate-500 mt-1">All services operational</p>
+                    <h2 class="font-bold text-slate-900">Available services</h2>
+                    <p class="text-sm text-slate-500 mt-1">Database-backed checks only</p>
                     <div class="mt-6 space-y-5">
                         <div class="flex items-center justify-between">
-                            <span class="text-sm text-slate-600">AI generation</span>
-                            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full">Operational</span>
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm text-slate-600">Authentication</span>
-                            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full">Operational</span>
+                            <span class="text-sm text-slate-600">Authentication API</span>
+                            <span id="auth-status" class="text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-1 rounded-full">Checking</span>
                         </div>
                         <div class="flex items-center justify-between">
                             <span class="text-sm text-slate-600">Database</span>
-                            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full">Operational</span>
+                            <span id="database-service-status" class="text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-1 rounded-full">Checking</span>
                         </div>
                         <div class="flex items-center justify-between">
-                            <span class="text-sm text-slate-600">Text-to-speech</span>
-                            <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-1 rounded-full">Degraded</span>
+                            <span class="text-sm text-slate-600">AI generation</span>
+                            <span class="text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-1 rounded-full">Not monitored</span>
                         </div>
                     </div>
-                    <button type="button" class="mt-7 w-full border border-slate-200 rounded-lg py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                        View system details
-                    </button>
                 </article>
             </section>
 
             <section class="mt-4 bg-white border border-slate-200 rounded-xl overflow-hidden">
                 <div class="px-5 md:px-6 py-5 flex items-center justify-between border-b border-slate-200">
                     <div>
-                        <h2 class="font-bold text-slate-900">Recent activity</h2>
-                        <p class="text-sm text-slate-500 mt-1">Latest events across the platform</p>
+                        <h2 class="font-bold text-slate-900">Newest accounts</h2>
+                        <p class="text-sm text-slate-500 mt-1">Latest user records from the database</p>
                     </div>
-                    <button type="button" class="text-sm font-semibold text-blue-600 hover:text-blue-700">View all</button>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left">
                         <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                             <tr>
                                 <th class="px-6 py-3 font-semibold">User</th>
-                                <th class="px-6 py-3 font-semibold">Action</th>
-                                <th class="px-6 py-3 font-semibold">Time</th>
+                                <th class="px-6 py-3 font-semibold">Username</th>
+                                <th class="px-6 py-3 font-semibold">Email</th>
                                 <th class="px-6 py-3 font-semibold">Status</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100 text-sm">
-                            <tr>
-                                <td class="px-6 py-4"><div class="flex items-center gap-3"><span class="h-8 w-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">MJ</span><span class="font-medium text-slate-900">Maya Johnson</span></div></td>
-                                <td class="px-6 py-4 text-slate-500">Created a new account</td>
-                                <td class="px-6 py-4 text-slate-500">2 min ago</td>
-                                <td class="px-6 py-4"><span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full">Completed</span></td>
-                            </tr>
-                            <tr>
-                                <td class="px-6 py-4"><div class="flex items-center gap-3"><span class="h-8 w-8 rounded-full bg-cyan-100 text-cyan-700 flex items-center justify-center font-bold">DK</span><span class="font-medium text-slate-900">Daniel Kim</span></div></td>
-                                <td class="px-6 py-4 text-slate-500">Generated a conversation</td>
-                                <td class="px-6 py-4 text-slate-500">8 min ago</td>
-                                <td class="px-6 py-4"><span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full">Completed</span></td>
-                            </tr>
-                            <tr>
-                                <td class="px-6 py-4"><div class="flex items-center gap-3"><span class="h-8 w-8 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-bold">SL</span><span class="font-medium text-slate-900">Sarah Lee</span></div></td>
-                                <td class="px-6 py-4 text-slate-500">Submitted a content report</td>
-                                <td class="px-6 py-4 text-slate-500">21 min ago</td>
-                                <td class="px-6 py-4"><span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-1 rounded-full">Needs review</span></td>
-                            </tr>
-                            <tr>
-                                <td class="px-6 py-4"><div class="flex items-center gap-3"><span class="h-8 w-8 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold">OR</span><span class="font-medium text-slate-900">Omar Reed</span></div></td>
-                                <td class="px-6 py-4 text-slate-500">Updated account profile</td>
-                                <td class="px-6 py-4 text-slate-500">35 min ago</td>
-                                <td class="px-6 py-4"><span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full">Completed</span></td>
-                            </tr>
+                        <tbody id="recent-users" class="divide-y divide-slate-100 text-sm">
+                            <tr><td colspan="4" class="px-6 py-6 text-center text-slate-500">Loading account records...</td></tr>
                         </tbody>
                     </table>
                 </div>
             </section>
         </div>
     </main>
+
+    <script>
+        async function loadAdminData() {
+            const token = localStorage.getItem("access_token");
+            if (!token) {
+                window.location.href="./login.html";
+                return;
+            }
+
+            const headers = { "Authorization": `Bearer ${token}` };
+            try {
+                const [statsResponse, usersResponse] = await Promise.all([
+                    fetch("/admin/stats", { headers }),
+                    fetch("/admin/recent-users", { headers })
+                ]);
+
+                if (statsResponse.status === 401 || usersResponse.status === 401) {
+                    localStorage.removeItem("access_token");
+                    window.location.href="./login.html";
+                    return;
+                }
+                if (!statsResponse.ok || !usersResponse.ok) throw new Error("Admin data request failed");
+
+                const stats = await statsResponse.json();
+                const users = await usersResponse.json();
+
+                document.getElementById("total-users").textContent = stats.total_users.toLocaleString();
+                document.getElementById("latest-user").textContent = stats.latest_user || "None";
+                document.getElementById("database-status").textContent = stats.database_status;
+                document.getElementById("database-status").classList.add("text-emerald-700");
+                document.getElementById("database-service-status").textContent = stats.database_status;
+                document.getElementById("database-service-status").className = "text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full";
+                document.getElementById("auth-status").textContent = "Operational";
+                document.getElementById("auth-status").className = "text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full";
+
+                const table = document.getElementById("recent-users");
+                table.replaceChildren();
+
+                if (users.length === 0) {
+                    table.innerHTML = '<tr><td colspan="4" class="px-6 py-6 text-center text-slate-500">No registered accounts found.</td></tr>';
+                    return;
+                }
+
+                users.forEach((account) => {
+                    const row = document.createElement("tr");
+                    const initials = (account.name || account.username || "?")
+                        .split(/\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase();
+                    const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
+                        "&": "&amp;",
+                        "<": "&lt;",
+                        ">": "&gt;",
+                        '"': "&quot;",
+                        "'": "&#039;"
+                    })[character]);
+                    row.innerHTML = `
+                        <td class="px-6 py-4"><div class="flex items-center gap-3"><span class="h-8 w-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold">${escapeHtml(initials)}</span><span class="font-medium text-slate-900">${escapeHtml(account.name || "Unnamed account")}</span></div></td>
+                        <td class="px-6 py-4 text-slate-500">${escapeHtml(account.username)}</td>
+                        <td class="px-6 py-4 text-slate-500">${escapeHtml(account.email)}</td>
+                        <td class="px-6 py-4"><span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full">Registered</span></td>`;
+                    table.appendChild(row);
+                });
+            } catch (error) {
+                document.getElementById("total-users").textContent = "Unavailable";
+                document.getElementById("latest-user").textContent = "Unavailable";
+                document.getElementById("database-status").textContent = "Unavailable";
+                document.getElementById("database-status").classList.add("text-rose-700");
+                document.getElementById("database-service-status").textContent = "Unavailable";
+                document.getElementById("database-service-status").className = "text-xs font-semibold text-rose-700 bg-rose-50 px-2 py-1 rounded-full";
+                document.getElementById("auth-status").textContent = "Unavailable";
+                document.getElementById("auth-status").className = "text-xs font-semibold text-rose-700 bg-rose-50 px-2 py-1 rounded-full";
+                document.getElementById("recent-users").innerHTML = '<tr><td colspan="4" class="px-6 py-6 text-center text-rose-600">Could not load account data.</td></tr>';
+            }
+        }
+
+        loadAdminData();
+    </script>
 </body>
 
 </html>

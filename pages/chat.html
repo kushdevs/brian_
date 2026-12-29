@@ -58,12 +58,14 @@
                     <p class="text-gray-400 italic">Your Response Will Appear Here.....</p>
                 </div>
                 <div class="flex justify-center sm:justify-start">
-                    <button onclick="speakText(document.getElementById('output').innerText)"
-                        class="bg-gray-900/80 border-2 border-gray-600 p-6 rounded-full transition-all duration-300 hover:scale-110 shadow-lg hover:shadow-xl group">
+                    <button id="speech-button" type="button" onclick="toggleSpeech()" disabled
+                        aria-label="Listen to response" title="Listen to response"
+                        class="bg-gray-900/80 border-2 border-gray-600 p-6 rounded-full transition-all duration-300 hover:scale-110 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 shadow-lg hover:shadow-xl group">
                         <i class="fa-solid fa-volume-high fa-lg text-blue-400"></i>
                     </button>
                 </div>
             </div>
+            <p id="speech-status" class="text-sm text-gray-400" role="status" aria-live="polite"></p>
         </div>
     </main>
 
@@ -94,6 +96,115 @@
     </section>
 
     <script>
+        const speechButton = document.getElementById("speech-button");
+        const speechStatus = document.getElementById("speech-status");
+        let speechChunks = [];
+        let speechChunkIndex = 0;
+        let isSpeaking = false;
+
+        function setSpeechStatus(message) {
+            speechStatus.textContent = message;
+        }
+
+        function setSpeechButton(speaking) {
+            speechButton.innerHTML = speaking
+                ? '<i class="fa-solid fa-stop fa-lg text-blue-400"></i>'
+                : '<i class="fa-solid fa-volume-high fa-lg text-blue-400"></i>';
+            speechButton.setAttribute("aria-label", speaking ? "Stop speaking" : "Listen to response");
+            speechButton.title = speaking ? "Stop speaking" : "Listen to response";
+        }
+
+        function splitForSpeech(text, maxLength = 220) {
+            const words = text.match(/\S+/g) || [];
+            const chunks = [];
+            let chunk = "";
+
+            for (const word of words) {
+                const next = chunk ? `${chunk} ${word}` : word;
+                if (chunk && next.length > maxLength) {
+                    chunks.push(chunk);
+                    chunk = word;
+                } else {
+                    chunk = next;
+                }
+            }
+
+            if (chunk) chunks.push(chunk);
+            return chunks;
+        }
+
+        function speakNextChunk() {
+            if (!isSpeaking || speechChunkIndex >= speechChunks.length) {
+                isSpeaking = false;
+                setSpeechButton(false);
+                setSpeechStatus("Finished reading the response.");
+                return;
+            }
+
+            const utterance = new SpeechSynthesisUtterance(speechChunks[speechChunkIndex]);
+            utterance.lang = "en-US";
+            utterance.rate = 1;
+            utterance.pitch = 1;
+
+            const englishVoices = window.speechSynthesis.getVoices()
+                .filter((voice) => voice.lang.toLowerCase().startsWith("en"));
+            const preferredVoice = englishVoices.find((voice) => voice.lang.toLowerCase() === "en-us")
+                || englishVoices[0];
+            if (preferredVoice) utterance.voice = preferredVoice;
+
+            utterance.onend = () => {
+                speechChunkIndex += 1;
+                speakNextChunk();
+            };
+            utterance.onerror = (event) => {
+                if (event.error === "canceled" || event.error === "interrupted") return;
+                isSpeaking = false;
+                speechChunks = [];
+                setSpeechButton(false);
+                setSpeechStatus("Speech playback failed. Try again or check your browser's speech settings.");
+            };
+
+            try {
+                window.speechSynthesis.speak(utterance);
+            } catch (error) {
+                console.error("Speech playback failed:", error);
+                isSpeaking = false;
+                speechChunks = [];
+                setSpeechButton(false);
+                setSpeechStatus("Speech playback failed. Try again or check your browser's speech settings.");
+            }
+        }
+
+        function toggleSpeech() {
+            if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+                setSpeechStatus("Text-to-speech is not supported in this browser.");
+                return;
+            }
+
+            if (isSpeaking) {
+                isSpeaking = false;
+                speechChunks = [];
+                window.speechSynthesis.cancel();
+                setSpeechButton(false);
+                setSpeechStatus("Speech stopped.");
+                return;
+            }
+
+            const text = document.getElementById("output").textContent.trim();
+            if (!text) {
+                setSpeechStatus("Generate a response before using text-to-speech.");
+                return;
+            }
+
+            speechChunks = splitForSpeech(text);
+            speechChunkIndex = 0;
+            isSpeaking = true;
+            setSpeechButton(true);
+            setSpeechStatus("Reading the response.");
+            window.speechSynthesis.cancel();
+            speakNextChunk();
+        }
+
         async function generateText() {
             const prompt = document.getElementById("prompt").value.trim();
             const outputDiv = document.getElementById("output");
@@ -105,6 +216,12 @@
 
             outputDiv.classList.remove("hidden");
             outputDiv.innerText = "Brian AI is thinking...\n\n";
+            speechChunks = [];
+            isSpeaking = false;
+            window.speechSynthesis?.cancel();
+            setSpeechButton(false);
+            speechButton.disabled = true;
+            setSpeechStatus("Generating a response.");
 
             try {
                 const res = await fetch("/generate-text", {
@@ -119,6 +236,7 @@
                 if (!res.ok) {
                     const error = await res.json();
                     outputDiv.innerText = error.detail || "Failed to generate response.";
+                    setSpeechStatus("Text-to-speech is unavailable because response generation failed.");
                     return;
                 }
 
@@ -135,26 +253,21 @@
                     outputDiv.innerText += chunk;
                 }
 
+                outputDiv.innerText += decoder.decode();
+                const hasResponse = Boolean(outputDiv.textContent.trim());
+                const speechSupported = "speechSynthesis" in window
+                    && "SpeechSynthesisUtterance" in window;
+                speechButton.disabled = !hasResponse || !speechSupported;
+                setSpeechStatus(!hasResponse
+                    ? "The response was empty."
+                    : speechSupported
+                        ? "Response ready. Select Listen to response to hear it."
+                        : "Response ready, but this browser does not support text-to-speech.");
             } catch (error) {
                 console.error(error);
                 outputDiv.innerText = "Server error. Please try again later.";
+                setSpeechStatus("Text-to-speech is unavailable because response generation failed.");
             }
-        }
-
-        function speakText(text) {
-            if (!("speechSynthesis" in window)) {
-                alert("Text-to-Speech not supported in this browser");
-                return;
-            }
-
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = "en-US";
-            utterance.rate = 1;
-            utterance.pitch = 1;
-            utterance.volume = 1;
-
-            speechSynthesis.cancel();
-            speechSynthesis.speak(utterance);
         }
     </script>
 

@@ -41,6 +41,10 @@
                 <i class="fa-solid fa-chart-pie w-5 text-center"></i>
                 <span class="hidden md:inline">Dashboard</span>
             </button>
+            <button type="button" data-view="activity" class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+                <i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>
+                <span class="hidden md:inline">Activity</span>
+            </button>
             <button type="button" data-view="users" class="nav-item w-full flex items-center gap-3 px-3 py-3 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900">
                 <i class="fa-solid fa-users w-5 text-center"></i>
                 <span class="hidden md:inline">Users</span>
@@ -103,14 +107,14 @@
                     <p id="database-status" class="mt-5 text-xl font-bold">Checking</p>
                     <p class="mt-2 text-xs font-semibold text-slate-500">Live connection status</p>
                 </article>
-                <article class="bg-white border border-slate-200 rounded-xl p-5">
+                <button id="activity-card" data-view="activity" type="button" class="w-full text-left bg-white border border-slate-200 rounded-xl p-5 hover:border-blue-300 hover:shadow-sm transition">
                     <div class="flex items-center justify-between">
                         <p class="text-sm font-medium text-slate-500">Activity history</p>
                         <span class="h-9 w-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left"></i></span>
                     </div>
-                    <p class="mt-5 text-xl font-bold">Not tracked</p>
-                    <p class="mt-2 text-xs font-semibold text-slate-500">No event table exists</p>
-                </article>
+                    <p id="activity-count" class="mt-5 text-xl font-bold">0</p>
+                    <p id="activity-summary" class="mt-2 text-xs font-semibold text-slate-500">Recorded events · click to view</p>
+                </button>
             </section>
 
             <section class="grid grid-cols-1 xl:grid-cols-3 gap-4 mt-4">
@@ -119,7 +123,7 @@
                     <p class="text-sm text-slate-500 mt-1">Metrics currently available in this application</p>
                     <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="rounded-lg border border-slate-200 p-4"><p class="text-sm font-semibold text-slate-900">User accounts</p><p class="text-xs text-slate-500 mt-1">Live from the users table</p></div>
-                        <div class="rounded-lg border border-slate-200 p-4"><p class="text-sm font-semibold text-slate-900">Activity events</p><p class="text-xs text-slate-500 mt-1">Not currently stored</p></div>
+                        <div class="rounded-lg border border-slate-200 p-4"><p class="text-sm font-semibold text-slate-900">Activity events</p><p class="text-xs text-slate-500 mt-1">Tracked from now on</p></div>
                         <div class="rounded-lg border border-slate-200 p-4"><p class="text-sm font-semibold text-slate-900">Conversations</p><p class="text-xs text-slate-500 mt-1">Not currently stored</p></div>
                         <div class="rounded-lg border border-slate-200 p-4"><p class="text-sm font-semibold text-slate-900">Content reports</p><p class="text-xs text-slate-500 mt-1">Not currently stored</p></div>
                     </div>
@@ -208,6 +212,24 @@
                         <p id="delete-admin-message" class="text-sm" role="status" aria-live="polite"></p>
                     </form>
                 </article>
+
+                <article class="xl:col-span-2 bg-white border border-slate-200 rounded-xl p-5 md:p-6">
+                    <h2 class="font-bold text-slate-900">Change current password</h2>
+                    <p id="change-password-help" class="text-sm text-slate-500 mt-1">Update the password for your signed-in admin account.</p>
+                    <form id="change-password-form" class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                        <label class="block text-sm font-medium text-slate-700">Current password
+                            <input name="current_password" type="password" required autocomplete="current-password" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+                        </label>
+                        <label class="block text-sm font-medium text-slate-700">New password
+                            <input name="new_password" type="password" required minlength="8" maxlength="256" autocomplete="new-password" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+                        </label>
+                        <label class="block text-sm font-medium text-slate-700">Confirm new password
+                            <input name="confirm_password" type="password" required minlength="8" maxlength="256" autocomplete="new-password" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+                        </label>
+                        <button type="submit" class="md:col-span-1 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Update password</button>
+                        <p id="change-password-message" class="md:col-span-2 text-sm" role="status" aria-live="polite"></p>
+                    </form>
+                </article>
             </section>
 
             <section class="bg-white border border-slate-200 rounded-xl overflow-hidden">
@@ -223,13 +245,51 @@
                                 <th class="px-6 py-3 font-semibold">Username</th>
                                 <th class="px-6 py-3 font-semibold">Email</th>
                                 <th class="px-6 py-3 font-semibold">Role</th>
+                                <th class="px-6 py-3 font-semibold">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="users-table" class="divide-y divide-slate-100 text-sm">
-                            <tr><td colspan="4" class="px-6 py-6 text-center text-slate-500">Loading...</td></tr>
+                            <tr><td colspan="5" class="px-6 py-6 text-center text-slate-500">Loading...</td></tr>
                         </tbody>
                     </table>
                 </div>
+                <p id="user-action-message" class="px-6 py-3 text-sm" role="status" aria-live="polite"></p>
+            </section>
+        </div>
+
+        <div id="activity-view" class="hidden p-5 md:p-8 max-w-[1500px] admin-view">
+            <section class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+                <div class="px-5 md:px-6 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h2 class="font-bold text-slate-900">Activity history</h2>
+                        <p id="activity-count-label" class="text-sm text-slate-500 mt-1">Loading recent events...</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <label class="sr-only" for="activity-search">Search activity</label>
+                        <input id="activity-search" type="search" placeholder="Search events or users"
+                            class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <button id="refresh-activity" type="button"
+                            class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                            <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>Refresh
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                            <tr>
+                                <th class="px-6 py-3 font-semibold">Event</th>
+                                <th class="px-6 py-3 font-semibold">Account</th>
+                                <th class="px-6 py-3 font-semibold">Details</th>
+                                <th class="px-6 py-3 font-semibold">Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activity-table" class="divide-y divide-slate-100 text-sm">
+                            <tr><td colspan="4" class="px-6 py-6 text-center text-slate-500">Loading activity...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="px-6 py-3 text-xs text-slate-400">Activity is recorded from when tracking was enabled; older actions cannot be recovered.</p>
             </section>
         </div>
 
@@ -258,15 +318,96 @@
         const API_BASE = window.location.port && window.location.port !== "8000"
             ? `${window.location.protocol}//${window.location.hostname}:8000`
             : "";
+        let activityEvents = [];
+
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[character]);
+        }
+
+        function renderActivityHistory() {
+            const table = document.getElementById("activity-table");
+            const search = document.getElementById("activity-search").value.trim().toLowerCase();
+            const matchingEvents = activityEvents.filter((event) =>
+                `${event.actor_username} ${event.event_type} ${event.description}`.toLowerCase().includes(search)
+            );
+
+            table.replaceChildren();
+            if (matchingEvents.length === 0) {
+                const message = activityEvents.length === 0
+                    ? "No activity recorded yet. New events will appear here."
+                    : "No events match your search.";
+                table.innerHTML = `<tr><td colspan="4" class="px-6 py-8 text-center text-slate-500">${message}</td></tr>`;
+                return;
+            }
+
+            const dateFormatter = new Intl.DateTimeFormat(undefined, {
+                dateStyle: "medium",
+                timeStyle: "short"
+            });
+            matchingEvents.forEach((event) => {
+                const row = document.createElement("tr");
+                const eventName = event.event_type
+                    .split(/[._]/)
+                    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+                    .join(" ");
+                const eventDate = new Date(event.created_at);
+                const formattedDate = Number.isNaN(eventDate.getTime())
+                    ? "Unknown time"
+                    : dateFormatter.format(eventDate);
+                row.innerHTML = `
+                    <td class="px-6 py-4"><span class="inline-flex rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">${escapeHtml(eventName)}</span></td>
+                    <td class="px-6 py-4 font-medium text-slate-900">${escapeHtml(event.actor_username)}</td>
+                    <td class="px-6 py-4 text-slate-600">${escapeHtml(event.description)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-slate-500">${escapeHtml(formattedDate)}</td>`;
+                table.appendChild(row);
+            });
+        }
+
+        async function loadActivityHistory() {
+            const table = document.getElementById("activity-table");
+            const countLabel = document.getElementById("activity-count-label");
+            countLabel.textContent = "Loading recent events...";
+
+            try {
+                const response = await fetch(`${API_BASE}/admin/activity?limit=100`, {
+                    headers: { "Authorization": `Bearer ${localStorage.getItem("access_token")}` }
+                });
+                if (response.status === 401 || response.status === 403) {
+                    localStorage.removeItem("access_token");
+                    localStorage.removeItem("is_admin");
+                    window.location.href = "./admin-login.html";
+                    return;
+                }
+                const events = await response.json();
+                if (!response.ok) throw new Error(events.detail || "Could not load activity history.");
+
+                activityEvents = events;
+                countLabel.textContent = `Showing ${events.length} recent event${events.length === 1 ? "" : "s"}`;
+                document.getElementById("activity-count").textContent = events.length.toLocaleString();
+                document.getElementById("activity-summary").textContent =
+                    `${events.length} recorded event${events.length === 1 ? "" : "s"} · click to view`;
+                renderActivityHistory();
+            } catch (error) {
+                console.error("Activity history request failed:", error);
+                countLabel.textContent = "Activity history is unavailable.";
+                table.innerHTML = `<tr><td colspan="4" class="px-6 py-6 text-center text-rose-600">${escapeHtml(error.message)}</td></tr>`;
+            }
+        }
 
         async function loadAdminData() {
             const token = localStorage.getItem("access_token");
             if (!token) {
-                window.location.href="./login.html";
+                window.location.href="./admin-login.html";
                 return;
             }
             if (localStorage.getItem("is_admin") !== "true") {
-                window.location.href="./chat.html";
+                window.location.href="./admin-login.html";
                 return;
             }
 
@@ -274,30 +415,38 @@
             try {
                 const [statsResponse, usersResponse] = await Promise.all([
                     fetch(`${API_BASE}/admin/stats`, { headers }),
-                    fetch(`${API_BASE}/admin/recent-users`, { headers })
+                    fetch(`${API_BASE}/admin/users`, { headers })
                 ]);
 
                 if (statsResponse.status === 401 || usersResponse.status === 401) {
                     localStorage.removeItem("access_token");
-                    window.location.href="./login.html";
+                    localStorage.removeItem("is_admin");
+                    window.location.href="./admin-login.html";
                     return;
                 }
                 if (statsResponse.status === 403 || usersResponse.status === 403) {
-                    window.location.href="./chat.html";
+                    localStorage.removeItem("is_admin");
+                    window.location.href="./admin-login.html";
                     return;
                 }
                 if (!statsResponse.ok || !usersResponse.ok) throw new Error("Admin data request failed");
 
                 const stats = await statsResponse.json();
                 const users = await usersResponse.json();
+                const recentUsers = users.slice(0, 10);
 
                 document.getElementById("total-users").textContent = stats.total_users.toLocaleString();
                 document.getElementById("latest-user").textContent = stats.latest_user || "None";
+                document.getElementById("activity-count").textContent = stats.activity_count.toLocaleString();
+                document.getElementById("activity-summary").textContent =
+                    `${stats.activity_count.toLocaleString()} recorded event${stats.activity_count === 1 ? "" : "s"} · click to view`;
                 const canDeleteAdmin = stats.admin_count > 1;
                 document.getElementById("delete-admin-button").disabled = !canDeleteAdmin;
                 document.getElementById("delete-admin-help").textContent = canDeleteAdmin
                     ? `Signed in as ${stats.current_admin}. Another admin is active, so this account can be removed.`
                     : `Signed in as ${stats.current_admin}. Create another admin account before removing this one.`;
+                document.getElementById("change-password-help").textContent =
+                    `Change the password for the signed-in account "${stats.current_admin}".`;
                 document.getElementById("database-status").textContent = stats.database_status;
                 document.getElementById("database-status").classList.add("text-emerald-700");
                 document.getElementById("database-service-status").textContent = stats.database_status;
@@ -308,12 +457,9 @@
                 const table = document.getElementById("recent-users");
                 table.replaceChildren();
 
-                if (users.length === 0) {
+                if (recentUsers.length === 0) {
                     table.innerHTML = '<tr><td colspan="4" class="px-6 py-6 text-center text-slate-500">No registered accounts found.</td></tr>';
-                    return;
-                }
-
-                users.forEach((account) => {
+                } else recentUsers.forEach((account) => {
                     const row = document.createElement("tr");
                     const initials = (account.name || account.username || "?")
                         .split(/\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase();
@@ -335,7 +481,9 @@
                 const usersTable = document.getElementById("users-table");
                 usersTable.replaceChildren();
                 document.getElementById("users-count").textContent = `${stats.total_users} registered account${stats.total_users === 1 ? "" : "s"}`;
-                users.forEach((account) => {
+                if (users.length === 0) {
+                    usersTable.innerHTML = '<tr><td colspan="5" class="px-6 py-6 text-center text-slate-500">No user accounts found.</td></tr>';
+                } else users.forEach((account) => {
                     const row = document.createElement("tr");
                     const initials = (account.name || account.username || "?")
                         .split(/\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase();
@@ -346,7 +494,10 @@
                         <td class="px-6 py-4"><div class="flex items-center gap-3"><span class="h-8 w-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold">${escapeHtml(initials)}</span><span class="font-medium text-slate-900">${escapeHtml(account.name || "Unnamed account")}</span></div></td>
                         <td class="px-6 py-4 text-slate-500">${escapeHtml(account.username)}</td>
                         <td class="px-6 py-4 text-slate-500">${escapeHtml(account.email)}</td>
-                        <td class="px-6 py-4"><span class="text-xs font-semibold ${account.is_admin ? "text-violet-700 bg-violet-50" : "text-slate-700 bg-slate-100"} px-2 py-1 rounded-full">${account.is_admin ? "Admin" : "User"}</span></td>`;
+                        <td class="px-6 py-4"><span class="text-xs font-semibold ${account.is_admin ? "text-violet-700 bg-violet-50" : "text-slate-700 bg-slate-100"} px-2 py-1 rounded-full">${account.is_admin ? "Admin" : "User"}</span></td>
+                        <td class="px-6 py-4">${account.id === stats.current_admin_id
+                            ? '<span class="text-xs text-slate-400">Current account</span>'
+                            : `<button type="button" class="delete-user-button text-sm font-semibold text-rose-600 hover:text-rose-800" data-user-id="${Number(account.id)}" data-username="${escapeHtml(account.username)}">Delete</button>`}</td>`;
                     usersTable.appendChild(row);
                 });
             } catch (error) {
@@ -407,11 +558,75 @@
                 if (!response.ok) throw new Error(result.detail || "Could not delete admin account.");
                 localStorage.removeItem("access_token");
                 localStorage.removeItem("is_admin");
-                window.location.href = "./login.html";
+                window.location.href = "./admin-login.html";
             } catch (error) {
                 console.error("Admin account deletion failed:", error);
                 message.textContent = error.message;
                 message.className = "text-sm text-rose-700";
+            }
+        });
+
+        document.getElementById("change-password-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const message = document.getElementById("change-password-message");
+            const data = Object.fromEntries(new FormData(form).entries());
+
+            try {
+                const response = await fetch(`${API_BASE}/admin/account/password`, {
+                    method: "PUT",
+                    headers: {
+                        "Authorization": `Bearer ${localStorage.getItem("access_token")}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.detail || "Could not update the password.");
+
+                message.textContent = result.message;
+                message.className = "md:col-span-2 text-sm text-emerald-700";
+                form.reset();
+            } catch (error) {
+                console.error("Admin password update failed:", error);
+                message.textContent = error.message;
+                message.className = "md:col-span-2 text-sm text-rose-700";
+            }
+        });
+
+        document.getElementById("users-table").addEventListener("click", async (event) => {
+            const button = event.target.closest(".delete-user-button");
+            if (!button) return;
+
+            const userId = Number(button.dataset.userId);
+            const username = button.dataset.username;
+            if (!Number.isInteger(userId) || userId < 1) return;
+            if (!window.confirm(`Permanently delete the account "${username}"? This cannot be undone.`)) return;
+
+            const message = document.getElementById("user-action-message");
+            button.disabled = true;
+            try {
+                const response = await fetch(`${API_BASE}/admin/users/${userId}`, {
+                    method: "DELETE",
+                    headers: { "Authorization": `Bearer ${localStorage.getItem("access_token")}` }
+                });
+                const result = await response.json();
+                if (response.status === 401 || response.status === 403) {
+                    localStorage.removeItem("access_token");
+                    localStorage.removeItem("is_admin");
+                    window.location.href = "./admin-login.html";
+                    return;
+                }
+                if (!response.ok) throw new Error(result.detail || "Could not delete the account.");
+
+                message.textContent = `Account "${username}" deleted.`;
+                message.className = "px-6 py-3 text-sm text-emerald-700";
+                await loadAdminData();
+            } catch (error) {
+                console.error("User account deletion failed:", error);
+                message.textContent = error.message;
+                message.className = "px-6 py-3 text-sm text-rose-700";
+                button.disabled = false;
             }
         });
 
@@ -430,13 +645,26 @@
 
                 const titles = {
                     dashboard: "Admin dashboard",
+                    activity: "Activity history",
                     users: "User management",
                     conversations: "Conversations",
                     moderation: "Moderation"
                 };
                 document.querySelector("main header h1").textContent = titles[viewName];
+                if (viewName === "activity") loadActivityHistory();
             });
         });
+
+        document.getElementById("activity-card").addEventListener("click", () => {
+            document.querySelector('.nav-item[data-view="activity"]').click();
+        });
+        document.getElementById("activity-search").addEventListener("input", renderActivityHistory);
+        document.getElementById("refresh-activity").addEventListener("click", loadActivityHistory);
+        window.setInterval(() => {
+            if (!document.getElementById("activity-view").classList.contains("hidden")) {
+                loadActivityHistory();
+            }
+        }, 30000);
 
         loadAdminData();
     </script>

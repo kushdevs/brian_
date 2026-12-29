@@ -3,11 +3,11 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from dotenv import load_dotenv
 load_dotenv()
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field
-from sqlalchemy import Boolean, Column, Integer, String, create_engine, inspect, text
+from sqlalchemy import Boolean, Column, DateTime, Integer, String, create_engine, inspect, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import declarative_base, sessionmaker
 from passlib.context import CryptContext
@@ -60,6 +60,16 @@ class User(Base):
     is_admin = Column(Boolean, default=False, nullable=False)
 
 
+class ActivityEvent(Base):
+    __tablename__ = "activity_events"
+
+    id = Column(Integer, primary_key=True)
+    actor_username = Column(String, nullable=False)
+    event_type = Column(String, nullable=False)
+    description = Column(String, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+
 Base.metadata.create_all(bind=engine)
 
 # Add the role column to databases created before admin support was introduced.
@@ -86,6 +96,14 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     if not hashed_password:
         return False
     return pwd_context.verify(plain_password, hashed_password)
+
+
+def record_activity(db, actor_username: str, event_type: str, description: str):
+    db.add(ActivityEvent(
+        actor_username=actor_username,
+        event_type=event_type,
+        description=description,
+    ))
 
 
 def create_access_token(data: dict):
@@ -142,6 +160,12 @@ class AdminAccountDeleteRequest(BaseModel):
     password: str
 
 
+class AdminPasswordChangeRequest(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=256)
+    confirm_password: str = Field(min_length=8, max_length=256)
+
+
 class GenerateTextRequest(BaseModel):
     prompt: str
 
@@ -166,6 +190,7 @@ def create_user(data: SignupRequest):
         )
 
         db.add(user)
+        record_activity(db, user.username, "account.created", "Account created")
         db.commit()
         return {"message": "User created successfully"}
 
@@ -188,6 +213,8 @@ def login_user(data: LoginRequest):
         if not hashed_password or not verify_password(data.password, hashed_password):
             raise HTTPException(status_code=401, detail="Invalid credentials")
 
+        record_activity(db, user.username, "auth.login", "Signed in")
+        db.commit()
         token = create_access_token({"sub": user.username})
 
         return {
@@ -213,6 +240,8 @@ def admin_stats(account=Depends(verify_admin)):
             "database_status": "Operational",
             "current_admin": account.username,
             "admin_count": db.query(User).filter(User.is_admin.is_(True)).count(),
+            "current_admin_id": account.id,
+            "activity_count": db.query(ActivityEvent).count(),
         }
     finally:
         db.close()
@@ -232,6 +261,52 @@ def admin_recent_users(account=Depends(verify_admin)):
                 "is_admin": bool(account.is_admin),
             }
             for account in users
+        ]
+    finally:
+        db.close()
+
+
+@app.get("/admin/users")
+def admin_list_users(account=Depends(verify_admin)):
+    db = SessionLocal()
+    try:
+        users = db.query(User).order_by(User.id.desc()).all()
+        return [
+            {
+                "id": user.id,
+                "name": user.name,
+                "username": user.username,
+                "email": user.email,
+                "is_admin": bool(user.is_admin),
+            }
+            for user in users
+        ]
+    finally:
+        db.close()
+
+
+@app.get("/admin/activity")
+def admin_activity(
+    limit: int = Query(default=100, ge=1, le=200),
+    account=Depends(verify_admin),
+):
+    db = SessionLocal()
+    try:
+        events = (
+            db.query(ActivityEvent)
+            .order_by(ActivityEvent.created_at.desc(), ActivityEvent.id.desc())
+            .limit(limit)
+            .all()
+        )
+        return [
+            {
+                "id": event.id,
+                "actor_username": event.actor_username,
+                "event_type": event.event_type,
+                "description": event.description,
+                "created_at": event.created_at.isoformat() + "Z",
+            }
+            for event in events
         ]
     finally:
         db.close()
@@ -257,6 +332,12 @@ def create_admin_account(data: AdminAccountCreateRequest, account=Depends(verify
             is_admin=True,
         )
         db.add(new_admin)
+        record_activity(
+            db,
+            account.username,
+            "admin.created",
+            f"Created administrator account {username}",
+        )
         try:
             db.commit()
         except IntegrityError as exc:
@@ -273,6 +354,70 @@ def create_admin_account(data: AdminAccountCreateRequest, account=Depends(verify
             "email": new_admin.email,
             "is_admin": True,
         }
+    finally:
+        db.close()
+
+
+@app.delete("/admin/users/{user_id}")
+def delete_user_account(user_id: int, account=Depends(verify_admin)):
+    db = SessionLocal()
+    try:
+        user = db.query(User).filter(User.id == user_id).first()
+        if not user:
+            raise HTTPException(status_code=404, detail="User account not found")
+        if user.id == account.id:
+            raise HTTPException(
+                status_code=409,
+                detail="Use the protected Remove my account form to delete your own account",
+            )
+        if user.is_admin:
+            admin_count = db.query(User).filter(User.is_admin.is_(True)).count()
+            if admin_count <= 1:
+                raise HTTPException(
+                    status_code=409,
+                    detail="The last administrator account cannot be deleted",
+                )
+
+        record_activity(
+            db,
+            account.username,
+            "account.deleted",
+            f"Deleted user account {user.username}",
+        )
+        db.delete(user)
+        db.commit()
+        return {"message": "User account deleted"}
+    finally:
+        db.close()
+
+
+@app.put("/admin/account/password")
+def change_admin_password(
+    data: AdminPasswordChangeRequest,
+    account=Depends(verify_admin),
+):
+    db = SessionLocal()
+    try:
+        current_admin = db.query(User).filter(User.id == account.id).first()
+        if not current_admin or not verify_password(data.current_password, current_admin.password):
+            raise HTTPException(status_code=401, detail="Current password is incorrect")
+        if data.new_password != data.confirm_password:
+            raise HTTPException(status_code=400, detail="New passwords do not match")
+        if verify_password(data.new_password, current_admin.password):
+            raise HTTPException(
+                status_code=400,
+                detail="Choose a new password different from your current password",
+            )
+
+        current_admin.password = hash_password(data.new_password)
+        record_activity(
+            db,
+            current_admin.username,
+            "auth.password_changed",
+            "Changed account password",
+        )
+        db.commit()
+        return {"message": "Password updated successfully"}
     finally:
         db.close()
 
@@ -298,6 +443,12 @@ def delete_current_admin_account(
                 detail="Create another admin account before deleting this one",
             )
 
+        record_activity(
+            db,
+            current_admin.username,
+            "admin.account_deleted",
+            "Deleted administrator account",
+        )
         db.delete(current_admin)
         db.commit()
         return {"message": "Admin account deleted"}
@@ -349,6 +500,19 @@ def generate_text(data: GenerateTextRequest, user=Depends(verify_token)):
         for chunk in response:
             if chunk.choices and chunk.choices[0].delta.content:
                 yield chunk.choices[0].delta.content
+
+    db = SessionLocal()
+    try:
+        actor_username = user.get("sub", "unknown")
+        record_activity(
+            db,
+            actor_username,
+            "content.generation_started",
+            "Started AI content generation",
+        )
+        db.commit()
+    finally:
+        db.close()
 
     return StreamingResponse(stream(), media_type="text/plain")
 

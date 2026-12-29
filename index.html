@@ -25,6 +25,12 @@
 
             <div class="flex flex-row space-x-4 text-blue-500 font-semibold text-sm">
 
+                <a href="./pages/admin-login.html"
+                    class="border-2 border-white/20 backdrop-blur-sm hover:scale-105 hover:border-white/40 hover:bg-white/10 rounded-full px-4 py-3 transition-all duration-300 shadow-md"
+                    aria-label="Admin portal">
+                    <i class="fa-solid fa-shield-halved fa-xl"></i> Admin
+                </a>
+
                 <a id="signup" href="./pages/signup.html"
                     class="border-2 border-white/20 backdrop-blur-sm hover:scale-105 hover:border-white/40 hover:bg-white/10 rounded-full px-4 py-3 transition-all duration-300 shadow-md">
                     <i class="fa-solid fa-user-plus fa-xl"></i> Sign Up
@@ -244,14 +250,11 @@
             const chatBtn = document.getElementById("chatBtn");
 
             if (token) {
-                signup.style.display = "none";
-                login.style.display = "none";
-
+                signupBtn.style.display = "none";
+                loginBtn.style.display = "none";
                 chatBtn.style.display = "inline-flex";
-                logout.style.display = "inline-flex";
             } else {
                 chatBtn.style.display = "none";
-                logout.style.display = "none";
             }
         });
 

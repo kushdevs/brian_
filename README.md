@@ -1,7 +1,4 @@
 # 🪄 Brian — Intelligent Content Creation Assistant
-
-a
-
 ---
 
 ## 🚀 Features

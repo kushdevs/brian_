@@ -37,35 +37,152 @@
         </div>
     </header>
 
-    <main class="pt-20 pb-20">
-        <h3 class="text-center text-5xl p-4 font-bold text-white mt-48">Generator – Brian</h3>
-        <div
-            class="max-w-4xl mx-auto bg-linear-to-br from-gray-800 to-gray-900 p-8 rounded-xl space-y-6 text-white flex flex-col shadow-2xl shadow-black/50 border border-gray-700/50 backdrop-blur-sm">
-            <div>
-                <label for="prompt" class="text-blue-400 font-semibold"><i class="fa-solid fa-message mr-2"></i>
-                    Prompt</label>
-                <textarea id="prompt" placeholder="Write your prompt here..."
-                    class="w-full h-32 p-4 bg-gray-700/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 mt-2 border border-gray-600 transition-all duration-300 resize-none placeholder-gray-400"></textarea>
-            </div>
+    <main class="px-4 pt-32 pb-20">
+        <div class="max-w-6xl mx-auto mb-8">
+            <p class="text-sm font-semibold uppercase tracking-[0.2em] text-blue-400">Creator studio</p>
+            <h1 class="mt-3 text-4xl font-bold text-white sm:text-5xl">Create something great</h1>
+            <p class="mt-3 max-w-2xl text-gray-400">Start with a template, fine-tune the style, and keep your recent
+                work close at hand.</p>
+        </div>
 
-            <button onclick="generateText()"
-                class="w-full py-3 rounded-lg font-semibold border-2 border-white transition-all duration-300 hover:scale-105">
-                <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Generate
-            </button>
-            <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-4">
-                <div id="output"
-                    class="bg-gray-900/80 p-4 rounded-lg whitespace-pre-wrap w-full min-h-32 max-h-64 overflow-y-auto shadow-inner border border-gray-700 transition-all duration-300">
-                    <p class="text-gray-400 italic">Your Response Will Appear Here.....</p>
+        <div class="max-w-6xl mx-auto grid gap-6 lg:grid-cols-3">
+            <section
+                class="lg:col-span-2 rounded-2xl border border-gray-700/70 bg-linear-to-br from-gray-800 to-gray-900 p-5 shadow-2xl shadow-black/30 sm:p-8">
+                <div class="mb-7 flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">New generation</h2>
+                        <p class="mt-1 text-sm text-gray-400">Describe what you want Brian to create.</p>
+                    </div>
+                    <span class="rounded-full border border-blue-400/20 bg-blue-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-blue-300">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> AI workspace
+                    </span>
                 </div>
-                <div class="flex justify-center sm:justify-start">
-                    <button id="speech-button" type="button" onclick="toggleSpeech()" disabled
-                        aria-label="Listen to response" title="Listen to response"
-                        class="bg-gray-900/80 border-2 border-gray-600 p-6 rounded-full transition-all duration-300 hover:scale-110 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 shadow-lg hover:shadow-xl group">
-                        <i class="fa-solid fa-volume-high fa-lg text-blue-400"></i>
+
+                <div class="mb-6">
+                    <label for="template-select" class="mb-2 block text-sm font-semibold text-gray-200">Start with a template</label>
+                    <div class="flex flex-col gap-3 sm:flex-row">
+                        <select id="template-select"
+                            class="min-w-0 flex-1 rounded-lg border border-gray-600 bg-gray-700/80 px-4 py-3 text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Choose a starting point</option>
+                            <option value="caption">Social media caption</option>
+                            <option value="video-script">Video script</option>
+                            <option value="product-description">Product description</option>
+                            <option value="blog-outline">Blog outline</option>
+                            <option value="email">Professional email</option>
+                        </select>
+                        <button id="apply-template" type="button"
+                            class="rounded-lg border border-gray-600 px-5 py-3 text-sm font-semibold text-gray-200 transition hover:border-blue-400 hover:bg-white/5">
+                            <i class="fa-solid fa-arrow-down-to-line mr-2"></i>Use template
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="mb-2 flex items-center justify-between gap-3">
+                        <label for="prompt" class="text-sm font-semibold text-gray-200">
+                            <i class="fa-solid fa-message mr-2 text-blue-400"></i>Your prompt
+                        </label>
+                        <span id="prompt-count" class="text-xs text-gray-500">0 characters</span>
+                    </div>
+                    <textarea id="prompt" rows="6" placeholder="Write your prompt here..."
+                        class="w-full resize-y rounded-lg border border-gray-600 bg-gray-700/80 p-4 text-white placeholder-gray-400 transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+
+                <div class="mt-6 grid gap-4 sm:grid-cols-3">
+                    <div>
+                        <label for="platform" class="mb-2 block text-sm font-semibold text-gray-200">Platform</label>
+                        <select id="platform"
+                            class="w-full rounded-lg border border-gray-600 bg-gray-700/80 px-3 py-3 text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="General">General</option>
+                            <option value="Instagram">Instagram</option>
+                            <option value="TikTok">TikTok</option>
+                            <option value="YouTube">YouTube</option>
+                            <option value="LinkedIn">LinkedIn</option>
+                            <option value="Blog">Blog</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="tone" class="mb-2 block text-sm font-semibold text-gray-200">Tone</label>
+                        <select id="tone"
+                            class="w-full rounded-lg border border-gray-600 bg-gray-700/80 px-3 py-3 text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="Natural">Natural</option>
+                            <option value="Professional">Professional</option>
+                            <option value="Friendly">Friendly</option>
+                            <option value="Playful">Playful</option>
+                            <option value="Persuasive">Persuasive</option>
+                            <option value="Educational">Educational</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="length" class="mb-2 block text-sm font-semibold text-gray-200">Length</label>
+                        <select id="length"
+                            class="w-full rounded-lg border border-gray-600 bg-gray-700/80 px-3 py-3 text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="Short">Short (about 50–100 words)</option>
+                            <option value="Medium" selected>Medium (about 150–250 words)</option>
+                            <option value="Detailed">Detailed (about 400–600 words)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="generate-button" type="button" onclick="generateText()" disabled
+                    class="mt-6 w-full rounded-lg bg-blue-600 px-5 py-3.5 font-semibold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Generate response
+                </button>
+                <p id="generation-status" class="mt-3 min-h-5 text-sm text-gray-400" role="status" aria-live="polite"></p>
+
+                <div class="mt-8 border-t border-gray-700 pt-6">
+                    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-semibold text-white">Your result</h3>
+                            <p class="text-xs text-gray-500">Review, copy, download, or listen to your response.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button id="copy-output" type="button" disabled
+                                class="rounded-lg border border-gray-600 px-3 py-2 text-sm font-medium text-gray-200 transition hover:border-blue-400 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40">
+                                <i class="fa-regular fa-copy mr-1"></i>Copy
+                            </button>
+                            <button id="download-output" type="button" disabled
+                                class="rounded-lg border border-gray-600 px-3 py-2 text-sm font-medium text-gray-200 transition hover:border-blue-400 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40">
+                                <i class="fa-solid fa-download mr-1"></i>Download
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div id="output" aria-live="polite"
+                            class="min-h-40 max-h-[32rem] w-full overflow-y-auto rounded-lg border border-gray-700 bg-gray-900/80 p-4 text-gray-200 shadow-inner whitespace-pre-wrap">
+                            <p class="text-gray-500 italic">Your response will appear here.</p>
+                        </div>
+                        <button id="speech-button" type="button" onclick="toggleSpeech()" disabled
+                            aria-label="Listen to response" title="Listen to response"
+                            class="shrink-0 rounded-full border border-gray-600 bg-gray-900/80 p-4 transition hover:border-blue-400 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40">
+                            <i class="fa-solid fa-volume-high text-blue-400"></i>
+                        </button>
+                    </div>
+                    <p id="speech-status" class="mt-2 text-sm text-gray-400" role="status" aria-live="polite"></p>
+                </div>
+            </section>
+
+            <aside class="rounded-2xl border border-gray-700/70 bg-gray-800/80 p-5 shadow-xl shadow-black/20 sm:p-6">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-bold text-white"><i class="fa-solid fa-clock-rotate-left mr-2 text-blue-400"></i>Recent work</h2>
+                        <p class="mt-1 text-sm text-gray-400">Your latest generations on this device.</p>
+                    </div>
+                    <button id="clear-history" type="button" disabled
+                        class="text-xs font-semibold text-gray-400 transition hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-40">
+                        Clear
                     </button>
                 </div>
-            </div>
-            <p id="speech-status" class="text-sm text-gray-400" role="status" aria-live="polite"></p>
+                <p class="mt-3 rounded-lg border border-gray-700 bg-gray-900/50 p-3 text-xs leading-relaxed text-gray-500">
+                    <i class="fa-solid fa-lock mr-1"></i>History is stored only in this browser.
+                </p>
+                <p id="history-status" class="mt-3 min-h-5 text-xs text-gray-400" role="status" aria-live="polite"></p>
+                <ol id="generation-history" class="mt-2 max-h-[34rem] space-y-2 overflow-y-auto">
+                    <li class="rounded-lg border border-dashed border-gray-700 p-4 text-sm text-gray-500">
+                        Your recent generations will appear here.
+                    </li>
+                </ol>
+            </aside>
         </div>
     </main>
 
@@ -96,9 +213,31 @@
     <script>
         const speechButton = document.getElementById("speech-button");
         const speechStatus = document.getElementById("speech-status");
+        const promptInput = document.getElementById("prompt");
+        const promptCount = document.getElementById("prompt-count");
+        const generateButton = document.getElementById("generate-button");
+        const generationStatus = document.getElementById("generation-status");
+        const historyList = document.getElementById("generation-history");
+        const historyStatus = document.getElementById("history-status");
+        const clearHistoryButton = document.getElementById("clear-history");
+        const copyOutputButton = document.getElementById("copy-output");
+        const downloadOutputButton = document.getElementById("download-output");
+        const templateSelect = document.getElementById("template-select");
+        const HISTORY_STORAGE_KEY = "brian_generation_history";
+        const MAX_HISTORY_ITEMS = 20;
+        const promptTemplates = {
+            caption: "Write an engaging social media caption about [topic]. Include a strong opening and a clear call to action.",
+            "video-script": "Write a short video script about [topic] for [audience]. Include a hook, key points, and a closing call to action.",
+            "product-description": "Write a clear, persuasive product description for [product]. Highlight benefits for [target customer] without making unsupported claims.",
+            "blog-outline": "Create a useful blog outline about [topic] for [audience]. Include a title, introduction, key sections, and conclusion.",
+            email: "Draft a concise email to [recipient] about [subject]. Include a clear next step."
+        };
         let speechChunks = [];
         let speechChunkIndex = 0;
         let isSpeaking = false;
+        let isGenerating = false;
+        let currentResponse = "";
+        let generationHistory = [];
 
         function setSpeechStatus(message) {
             speechStatus.textContent = message;
@@ -111,6 +250,189 @@
             speechButton.setAttribute("aria-label", speaking ? "Stop speaking" : "Listen to response");
             speechButton.title = speaking ? "Stop speaking" : "Listen to response";
         }
+
+        function updatePromptCount() {
+            promptCount.textContent = `${promptInput.value.length.toLocaleString()} characters`;
+            generateButton.disabled = isGenerating || !promptInput.value.trim();
+        }
+
+        function setGenerationStatus(message) {
+            generationStatus.textContent = message;
+        }
+
+        function setHistoryStatus(message) {
+            historyStatus.textContent = message;
+        }
+
+        function loadGenerationHistory() {
+            try {
+                const stored = localStorage.getItem(HISTORY_STORAGE_KEY);
+                if (!stored) return [];
+
+                const parsed = JSON.parse(stored);
+                if (!Array.isArray(parsed)) {
+                    throw new Error("Saved generation history has an invalid format.");
+                }
+
+                return parsed.filter((item) =>
+                    item
+                    && typeof item.id === "string"
+                    && typeof item.prompt === "string"
+                    && typeof item.response === "string"
+                    && typeof item.createdAt === "string"
+                ).slice(0, MAX_HISTORY_ITEMS);
+            } catch (error) {
+                console.error("Could not load generation history:", error);
+                setHistoryStatus("Saved history could not be read in this browser.");
+                return [];
+            }
+        }
+
+        function saveGenerationHistory() {
+            try {
+                localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(generationHistory));
+                return true;
+            } catch (error) {
+                console.error("Could not save generation history:", error);
+                setHistoryStatus("Response is ready, but browser storage could not save it.");
+                return false;
+            }
+        }
+
+        function renderGenerationHistory() {
+            historyList.replaceChildren();
+            clearHistoryButton.disabled = generationHistory.length === 0;
+
+            if (generationHistory.length === 0) {
+                const emptyState = document.createElement("li");
+                emptyState.className = "rounded-lg border border-dashed border-gray-700 p-4 text-sm text-gray-500";
+                emptyState.textContent = "Your recent generations will appear here.";
+                historyList.append(emptyState);
+                return;
+            }
+
+            for (const item of generationHistory) {
+                const listItem = document.createElement("li");
+                const button = document.createElement("button");
+                const metadata = document.createElement("span");
+                const timestamp = document.createElement("span");
+                const preview = document.createElement("span");
+                const date = new Date(item.createdAt);
+
+                button.type = "button";
+                button.className = "w-full rounded-lg border border-gray-700 bg-gray-900/60 p-3 text-left transition hover:border-blue-400/60 hover:bg-gray-900";
+                metadata.className = "block text-xs font-semibold text-blue-300";
+                metadata.textContent = [item.platform, item.tone].filter(Boolean).join(" · ") || "General";
+                timestamp.className = "mt-1 block text-xs text-gray-500";
+                timestamp.textContent = Number.isNaN(date.getTime())
+                    ? "Saved generation"
+                    : date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+                preview.className = "mt-2 block text-sm leading-relaxed text-gray-300";
+                preview.textContent = item.prompt.length > 90
+                    ? `${item.prompt.slice(0, 90)}…`
+                    : item.prompt;
+
+                button.append(metadata, timestamp, preview);
+                button.addEventListener("click", () => restoreGeneration(item));
+                listItem.append(button);
+                historyList.append(listItem);
+            }
+        }
+
+        function setResponseActions(response) {
+            currentResponse = response;
+            const hasResponse = Boolean(response.trim());
+            copyOutputButton.disabled = !hasResponse;
+            downloadOutputButton.disabled = !hasResponse;
+            speechButton.disabled = !hasResponse
+                || !("speechSynthesis" in window)
+                || !("SpeechSynthesisUtterance" in window);
+        }
+
+        function restoreGeneration(item) {
+            promptInput.value = item.prompt;
+            document.getElementById("platform").value = item.platform || "General";
+            document.getElementById("tone").value = item.tone || "Natural";
+            document.getElementById("length").value = item.length || "Medium";
+            document.getElementById("output").textContent = item.response;
+            updatePromptCount();
+            setResponseActions(item.response);
+            setGenerationStatus("Loaded a saved generation. Edit the prompt or generate it again.");
+            setSpeechStatus("Saved response ready. Select Listen to response to hear it.");
+        }
+
+        function buildRequestPrompt(prompt) {
+            const platform = document.getElementById("platform").value;
+            const tone = document.getElementById("tone").value;
+            const length = document.getElementById("length").value;
+            const lengthGuidance = {
+                Short: "about 50–100 words",
+                Medium: "about 150–250 words",
+                Detailed: "about 400–600 words"
+            };
+            const platformGuidance = platform === "General"
+                ? "Use the most suitable format for the request."
+                : `Format the content for ${platform}.`;
+
+            return `${prompt}\n\nCreation preferences:\n- ${platformGuidance}\n- Tone: ${tone}.\n- Length: ${lengthGuidance[length]}.\n- Return polished, ready-to-use content without repeating these instructions.`;
+        }
+
+        document.getElementById("apply-template").addEventListener("click", () => {
+            const template = promptTemplates[templateSelect.value];
+            if (!template) {
+                setGenerationStatus("Choose a template first.");
+                return;
+            }
+
+            promptInput.value = template;
+            updatePromptCount();
+            promptInput.focus();
+            setGenerationStatus("Template added. Replace the bracketed details with your own.");
+        });
+
+        promptInput.addEventListener("input", updatePromptCount);
+
+        copyOutputButton.addEventListener("click", async () => {
+            if (!currentResponse) return;
+
+            try {
+                await navigator.clipboard.writeText(currentResponse);
+                setGenerationStatus("Response copied to clipboard.");
+            } catch (error) {
+                console.error("Could not copy response:", error);
+                setGenerationStatus("Clipboard access was blocked. Select and copy the response manually.");
+            }
+        });
+
+        downloadOutputButton.addEventListener("click", () => {
+            if (!currentResponse) return;
+
+            const file = new Blob([currentResponse], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(file);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `brian-response-${new Date().toISOString().slice(0, 10)}.txt`;
+            document.body.append(link);
+            link.click();
+            link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            setGenerationStatus("Response downloaded as a text file.");
+        });
+
+        clearHistoryButton.addEventListener("click", () => {
+            if (generationHistory.length === 0) return;
+            if (!window.confirm("Clear all saved generations from this browser?")) return;
+
+            try {
+                localStorage.removeItem(HISTORY_STORAGE_KEY);
+                generationHistory = [];
+                renderGenerationHistory();
+                setHistoryStatus("Saved history cleared.");
+            } catch (error) {
+                console.error("Could not clear generation history:", error);
+                setHistoryStatus("Could not clear saved history in this browser.");
+            }
+        });
 
         function splitForSpeech(text, maxLength = 220) {
             const words = text.match(/\S+/g) || [];
@@ -204,22 +526,28 @@
         }
 
         async function generateText() {
-            const prompt = document.getElementById("prompt").value.trim();
             const outputDiv = document.getElementById("output");
+            const prompt = promptInput.value.trim();
 
-            if (prompt === "") {
-                alert("Please enter a prompt");
+            if (!prompt || isGenerating) {
+                if (!prompt) {
+                    setGenerationStatus("Enter a prompt before generating a response.");
+                    promptInput.focus();
+                }
                 return;
             }
 
-            outputDiv.classList.remove("hidden");
-            outputDiv.innerText = "Brian AI is thinking...\n\n";
+            isGenerating = true;
+            updatePromptCount();
+            setGenerationStatus("Brian is generating your response…");
+            outputDiv.textContent = "Brian is thinking…";
+            setResponseActions("");
             speechChunks = [];
             isSpeaking = false;
             window.speechSynthesis?.cancel();
             setSpeechButton(false);
-            speechButton.disabled = true;
             setSpeechStatus("Generating a response.");
+            generateButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Generating…';
 
             try {
                 const res = await fetch("/generate-text", {
@@ -228,45 +556,79 @@
                         "Content-Type": "application/json",
                         "Authorization": "Bearer " + localStorage.getItem("access_token")
                     },
-                    body: JSON.stringify({ prompt })
+                    body: JSON.stringify({ prompt: buildRequestPrompt(prompt) })
                 });
 
                 if (!res.ok) {
                     const error = await res.json();
-                    outputDiv.innerText = error.detail || "Failed to generate response.";
-                    setSpeechStatus("Text-to-speech is unavailable because response generation failed.");
-                    return;
+                    throw new Error(error.detail || "Failed to generate response.");
+                }
+
+                if (!res.body) {
+                    throw new Error("The server returned an empty response stream.");
                 }
 
                 const reader = res.body.getReader();
                 const decoder = new TextDecoder("utf-8");
-
-                outputDiv.innerText = "";
+                let responseText = "";
+                outputDiv.textContent = "";
 
                 while (true) {
                     const { value, done } = await reader.read();
                     if (done) break;
 
                     const chunk = decoder.decode(value, { stream: true });
-                    outputDiv.innerText += chunk;
+                    responseText += chunk;
+                    outputDiv.textContent = responseText;
                 }
 
-                outputDiv.innerText += decoder.decode();
-                const hasResponse = Boolean(outputDiv.textContent.trim());
-                const speechSupported = "speechSynthesis" in window
-                    && "SpeechSynthesisUtterance" in window;
-                speechButton.disabled = !hasResponse || !speechSupported;
-                setSpeechStatus(!hasResponse
-                    ? "The response was empty."
-                    : speechSupported
-                        ? "Response ready. Select Listen to response to hear it."
-                        : "Response ready, but this browser does not support text-to-speech.");
+                responseText += decoder.decode();
+                outputDiv.textContent = responseText;
+
+                if (!responseText.trim()) {
+                    outputDiv.textContent = "Brian returned an empty response. Try adjusting your prompt.";
+                    setGenerationStatus("No response was generated.");
+                    setSpeechStatus("Text-to-speech is unavailable because the response is empty.");
+                    return;
+                }
+
+                setResponseActions(responseText);
+                const entry = {
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                    prompt,
+                    response: responseText,
+                    platform: document.getElementById("platform").value,
+                    tone: document.getElementById("tone").value,
+                    length: document.getElementById("length").value,
+                    createdAt: new Date().toISOString()
+                };
+                generationHistory = [entry, ...generationHistory].slice(0, MAX_HISTORY_ITEMS);
+                const saved = saveGenerationHistory();
+                renderGenerationHistory();
+                setGenerationStatus(saved
+                    ? "Response ready and saved to recent work."
+                    : "Response ready. Browser storage could not save it.");
+                setSpeechStatus(speechButton.disabled
+                    ? "Response ready, but this browser does not support text-to-speech."
+                    : "Response ready. Select Listen to response to hear it.");
             } catch (error) {
                 console.error(error);
-                outputDiv.innerText = "Server error. Please try again later.";
+                outputDiv.textContent = "Generation could not be completed.";
+                setResponseActions("");
+                setGenerationStatus(error instanceof Error
+                    ? error.message
+                    : "Could not reach Brian. Please try again.");
                 setSpeechStatus("Text-to-speech is unavailable because response generation failed.");
+            } finally {
+                isGenerating = false;
+                generateButton.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Generate response';
+                updatePromptCount();
             }
         }
+
+        generationHistory = loadGenerationHistory();
+        renderGenerationHistory();
+        updatePromptCount();
     </script>
 
     <script src="../frontend/js/auth.js"></script>

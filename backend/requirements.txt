@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+python-dotenv
+sqlalchemy
+passlib
+python-jose
+openai

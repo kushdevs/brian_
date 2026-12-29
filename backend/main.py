@@ -6,8 +6,9 @@ load_dotenv()
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from pydantic import BaseModel
-from sqlalchemy import Boolean, Column, Integer, String, create_engine, text
+from pydantic import BaseModel, Field
+from sqlalchemy import Boolean, Column, Integer, String, create_engine, inspect, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import declarative_base, sessionmaker
 from passlib.context import CryptContext
 from jose import jwt, JWTError
@@ -63,13 +64,13 @@ Base.metadata.create_all(bind=engine)
 
 # Add the role column to databases created before admin support was introduced.
 with engine.begin() as connection:
-    columns = connection.execute(text("PRAGMA table_info(users)")).fetchall()
-    if "is_admin" not in {column[1] for column in columns}:
+    columns = inspect(connection).get_columns("users")
+    if "is_admin" not in {column["name"] for column in columns}:
         connection.execute(text(
-            "ALTER TABLE users ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT 0"
+            "ALTER TABLE users ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT FALSE"
         ))
 
-    admin_username = os.getenv("ADMIN_USERNAME", "kush").strip()
+    admin_username = os.getenv("ADMIN_USERNAME", "").strip()
     if admin_username:
         connection.execute(
             text("UPDATE users SET is_admin = 1 WHERE username = :username"),
@@ -127,6 +128,17 @@ class SignupRequest(BaseModel):
 
 class LoginRequest(BaseModel):
     username: str
+    password: str
+
+
+class AdminAccountCreateRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    username: str = Field(min_length=3, max_length=80)
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=8)
+
+
+class AdminAccountDeleteRequest(BaseModel):
     password: str
 
 
@@ -199,6 +211,8 @@ def admin_stats(account=Depends(verify_admin)):
             "total_users": total_users,
             "latest_user": latest_user.username if latest_user else None,
             "database_status": "Operational",
+            "current_admin": account.username,
+            "admin_count": db.query(User).filter(User.is_admin.is_(True)).count(),
         }
     finally:
         db.close()
@@ -219,6 +233,74 @@ def admin_recent_users(account=Depends(verify_admin)):
             }
             for account in users
         ]
+    finally:
+        db.close()
+
+
+@app.post("/admin/users", status_code=201)
+def create_admin_account(data: AdminAccountCreateRequest, account=Depends(verify_admin)):
+    db = SessionLocal()
+    try:
+        username = data.username.strip()
+        email = data.email.strip()
+        existing = db.query(User).filter(
+            (User.username == username) | (User.email == email)
+        ).first()
+        if existing:
+            raise HTTPException(status_code=409, detail="Username or email is already in use")
+
+        new_admin = User(
+            name=data.name.strip(),
+            username=username,
+            email=email,
+            password=hash_password(data.password),
+            is_admin=True,
+        )
+        db.add(new_admin)
+        try:
+            db.commit()
+        except IntegrityError as exc:
+            db.rollback()
+            raise HTTPException(
+                status_code=409,
+                detail="Username or email is already in use",
+            ) from exc
+        db.refresh(new_admin)
+        return {
+            "id": new_admin.id,
+            "name": new_admin.name,
+            "username": new_admin.username,
+            "email": new_admin.email,
+            "is_admin": True,
+        }
+    finally:
+        db.close()
+
+
+@app.delete("/admin/account")
+def delete_current_admin_account(
+    data: AdminAccountDeleteRequest,
+    account=Depends(verify_admin),
+):
+    db = SessionLocal()
+    try:
+        current_admin = db.query(User).filter(User.id == account.id).first()
+        if not current_admin or not verify_password(data.password, current_admin.password):
+            raise HTTPException(status_code=401, detail="Current password is incorrect")
+
+        other_admins = db.query(User).filter(
+            User.is_admin.is_(True),
+            User.id != current_admin.id,
+        ).count()
+        if other_admins == 0:
+            raise HTTPException(
+                status_code=409,
+                detail="Create another admin account before deleting this one",
+            )
+
+        db.delete(current_admin)
+        db.commit()
+        return {"message": "Admin account deleted"}
     finally:
         db.close()
 

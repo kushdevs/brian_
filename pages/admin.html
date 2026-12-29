@@ -171,6 +171,45 @@
         </div>
 
         <div id="users-view" class="hidden p-5 md:p-8 max-w-[1500px] admin-view">
+            <section class="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-4">
+                <article class="bg-white border border-slate-200 rounded-xl p-5 md:p-6">
+                    <h2 class="font-bold text-slate-900">Create an admin account</h2>
+                    <p class="text-sm text-slate-500 mt-1">The new administrator can sign in with these credentials.</p>
+                    <form id="create-admin-form" class="mt-5 space-y-3">
+                        <label class="block text-sm font-medium text-slate-700">Full name
+                            <input name="name" required maxlength="120" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+                        </label>
+                        <label class="block text-sm font-medium text-slate-700">Username
+                            <input name="username" required minlength="3" maxlength="80" autocomplete="username" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+                        </label>
+                        <label class="block text-sm font-medium text-slate-700">Email
+                            <input name="email" type="email" required maxlength="254" autocomplete="email" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+                        </label>
+                        <label class="block text-sm font-medium text-slate-700">Password
+                            <input name="password" type="password" required minlength="8" autocomplete="new-password" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+                        </label>
+                        <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700">Create admin</button>
+                        <p id="create-admin-message" class="text-sm" role="status" aria-live="polite"></p>
+                    </form>
+                </article>
+
+                <article class="bg-white border border-rose-200 rounded-xl p-5 md:p-6">
+                    <h2 class="font-bold text-slate-900">Remove my account</h2>
+                    <p id="delete-admin-help" class="text-sm text-slate-500 mt-1">Create another admin account before removing this one.</p>
+                    <form id="delete-admin-form" class="mt-5 space-y-3">
+                        <label class="block text-sm font-medium text-slate-700">Confirm your current password
+                            <input name="password" type="password" required autocomplete="current-password" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+                        </label>
+                        <label class="flex items-start gap-2 text-sm text-slate-600">
+                            <input name="confirm" type="checkbox" required class="mt-1">
+                            <span>I understand this permanently deletes my account.</span>
+                        </label>
+                        <button id="delete-admin-button" type="submit" disabled class="rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">Delete my account</button>
+                        <p id="delete-admin-message" class="text-sm" role="status" aria-live="polite"></p>
+                    </form>
+                </article>
+            </section>
+
             <section class="bg-white border border-slate-200 rounded-xl overflow-hidden">
                 <div class="px-5 md:px-6 py-5 border-b border-slate-200">
                     <h2 class="font-bold text-slate-900">Registered users</h2>
@@ -254,6 +293,11 @@
 
                 document.getElementById("total-users").textContent = stats.total_users.toLocaleString();
                 document.getElementById("latest-user").textContent = stats.latest_user || "None";
+                const canDeleteAdmin = stats.admin_count > 1;
+                document.getElementById("delete-admin-button").disabled = !canDeleteAdmin;
+                document.getElementById("delete-admin-help").textContent = canDeleteAdmin
+                    ? `Signed in as ${stats.current_admin}. Another admin is active, so this account can be removed.`
+                    : `Signed in as ${stats.current_admin}. Create another admin account before removing this one.`;
                 document.getElementById("database-status").textContent = stats.database_status;
                 document.getElementById("database-status").classList.add("text-emerald-700");
                 document.getElementById("database-service-status").textContent = stats.database_status;
@@ -317,6 +361,59 @@
                 document.getElementById("recent-users").innerHTML = '<tr><td colspan="4" class="px-6 py-6 text-center text-rose-600">Could not load account data.</td></tr>';
             }
         }
+
+        document.getElementById("create-admin-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const message = document.getElementById("create-admin-message");
+            const data = Object.fromEntries(new FormData(form).entries());
+            try {
+                const response = await fetch(`${API_BASE}/admin/users`, {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${localStorage.getItem("access_token")}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.detail || "Could not create admin account.");
+                message.textContent = `Admin account "${result.username}" created. You can now remove your account below.`;
+                message.className = "text-sm text-emerald-700";
+                form.reset();
+                await loadAdminData();
+            } catch (error) {
+                console.error("Admin account creation failed:", error);
+                message.textContent = error.message;
+                message.className = "text-sm text-rose-700";
+            }
+        });
+
+        document.getElementById("delete-admin-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const message = document.getElementById("delete-admin-message");
+            const password = new FormData(form).get("password");
+            try {
+                const response = await fetch(`${API_BASE}/admin/account`, {
+                    method: "DELETE",
+                    headers: {
+                        "Authorization": `Bearer ${localStorage.getItem("access_token")}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ password })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.detail || "Could not delete admin account.");
+                localStorage.removeItem("access_token");
+                localStorage.removeItem("is_admin");
+                window.location.href = "./login.html";
+            } catch (error) {
+                console.error("Admin account deletion failed:", error);
+                message.textContent = error.message;
+                message.className = "text-sm text-rose-700";
+            }
+        });
 
         document.querySelectorAll(".nav-item").forEach((button) => {
             button.addEventListener("click", () => {
